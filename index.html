@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>My Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>My Planner</h1>
+      <button class="settings-btn" id="settings-btn" aria-label="設定">&#9881;</button>
+    </header>
+
+    <!-- 設定パネル -->
+    <div class="settings-overlay hidden" id="settings-overlay">
+      <div class="settings-panel">
+        <div class="settings-header">
+          <h2>設定</h2>
+          <button class="settings-close" id="settings-close">&times;</button>
+        </div>
+        <div class="settings-body">
+          <p class="settings-section-title">データ管理</p>
+          <button class="settings-action-btn" id="export-btn">バックアップ（エクスポート）</button>
+          <button class="settings-action-btn" id="import-btn">復元（インポート）</button>
+          <input type="file" id="import-file" accept=".json" style="display:none">
+        </div>
+      </div>
+    </div>
+
+    <!-- モード切り替えタブ -->
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="todo">TODO</button>
+      <button class="mode-tab" data-mode="shopping">買い物</button>
+      <button class="mode-tab" data-mode="diary">つぶやき</button>
+      <button class="mode-tab" data-mode="recipe">レシピ</button>
+    </div>
+
+    <!-- === TODOモード === -->
+    <div class="mode-content" id="todo-mode">
+      <div id="notification-banner" class="notification-banner hidden">
+        <span class="notification-banner-text">通知を有効にするとアラームで通知します</span>
+        <button class="notification-banner-btn" id="notification-enable-btn">通知を許可</button>
+        <button class="notification-banner-close" id="notification-banner-close">&times;</button>
+      </div>
+      <div class="calendar" id="calendar">
+        <div class="calendar-header">
+          <button class="cal-nav" id="prev-month">&lt;</button>
+          <span class="cal-title" id="cal-title"></span>
+          <button class="cal-nav" id="next-month">&gt;</button>
+        </div>
+        <div class="calendar-weekdays">
+          <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+        </div>
+        <div class="calendar-days" id="cal-days"></div>
+      </div>
+
+      <div class="selected-date" id="selected-date-label"></div>
+
+      <form class="input-area" id="todo-form">
+        <input type="text" id="todo-input" placeholder="新しいタスクを入力..." autocomplete="off">
+        <input type="time" id="todo-alarm-time" class="alarm-time-input" placeholder="アラーム">
+        <button type="submit" id="add-btn">追加</button>
+      </form>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">すべて</button>
+        <button class="filter-btn" data-filter="active">未完了</button>
+        <button class="filter-btn" data-filter="completed">完了</button>
+      </div>
+
+      <ul class="todo-list" id="todo-list"></ul>
+
+      <div class="footer" id="footer">
+        <span id="count"></span>
+        <button id="clear-completed">完了を削除</button>
+      </div>
+    </div>
+
+    <!-- === つぶやきモード === -->
+    <div class="mode-content hidden" id="diary-mode">
+      <div class="tweet-form">
+        <div class="tweet-input-row">
+          <textarea id="diary-text" placeholder="いまどうしてる？" rows="2"></textarea>
+        </div>
+        <div class="tweet-actions">
+          <div class="mood-options">
+            <button class="mood-btn" data-mood="great">😆</button>
+            <button class="mood-btn" data-mood="good">😊</button>
+            <button class="mood-btn" data-mood="normal">😐</button>
+            <button class="mood-btn" data-mood="bad">😢</button>
+            <button class="mood-btn" data-mood="angry">😠</button>
+          </div>
+          <button id="diary-save-btn">投稿</button>
+        </div>
+      </div>
+      <div class="tweet-timeline" id="diary-history"></div>
+    </div>
+
+    <!-- === レシピモード === -->
+    <div class="mode-content hidden" id="recipe-mode">
+      <form class="recipe-form" id="recipe-form">
+        <input type="text" id="recipe-name" class="recipe-input" placeholder="レシピ名..." autocomplete="off">
+        <input type="url" id="recipe-url" class="recipe-input" placeholder="YouTube URL を貼り付け..." autocomplete="off">
+        <button type="submit" class="recipe-add-btn">登録</button>
+      </form>
+      <div class="recipe-list" id="recipe-list"></div>
+    </div>
+
+    <!-- === 買い物リストモード === -->
+    <div class="mode-content hidden" id="shopping-mode">
+      <form class="input-area" id="shopping-form">
+        <input type="text" id="shopping-input" placeholder="買うものを入力..." autocomplete="off">
+        <input type="number" id="shopping-qty" placeholder="数" min="1" value="1">
+        <button type="submit" id="shopping-add-btn">追加</button>
+      </form>
+
+      <ul class="todo-list" id="shopping-list"></ul>
+
+      <div class="footer" id="shopping-footer">
+        <span id="shopping-count"></span>
+        <button id="shopping-clear">購入済みを削除</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

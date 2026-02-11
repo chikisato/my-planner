@@ -1,0 +1,1184 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg-deep: #0d1117;
+  --bg-surface: #161b22;
+  --bg-elevated: #1c2333;
+  --bg-hover: #21262d;
+  --border: #30363d;
+  --border-light: #21262d;
+  --accent: #58a6ff;
+  --accent-dim: #1f3a5f;
+  --accent-glow: rgba(88, 166, 255, 0.15);
+  --green: #7ee787;
+  --green-dim: #1a3a2a;
+  --red: #f85149;
+  --red-dim: #3d1a1a;
+  --orange: #d29922;
+  --text-primary: #e6edf3;
+  --text-secondary: #8b949e;
+  --text-muted: #484f58;
+}
+
+body {
+  font-family: "IBM Plex Sans JP", "JetBrains Mono", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app {
+  max-width: 500px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--bg-surface);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+}
+
+/* ヘッダー */
+.header {
+  background: linear-gradient(135deg, #1a1e2e 0%, #0d1117 100%);
+  color: var(--text-primary);
+  padding: 22px 20px;
+  text-align: center;
+  position: relative;
+  border-bottom: 1px solid var(--border);
+}
+
+.header h1 {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, var(--accent), #a5d6ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* モード切り替えタブ */
+.mode-tabs {
+  display: flex;
+  background: var(--bg-deep);
+  border-bottom: 1px solid var(--border);
+}
+
+.mode-tab {
+  font-family: "JetBrains Mono", monospace;
+  flex: 1;
+  padding: 13px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.25s;
+  letter-spacing: 0.5px;
+}
+
+.mode-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  background: var(--accent-glow);
+}
+
+.mode-tab:active {
+  background: var(--bg-hover);
+}
+
+.mode-content.hidden {
+  display: none;
+}
+
+/* カレンダー */
+.calendar {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.cal-title {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cal-nav {
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+  color: var(--accent);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.cal-nav:active {
+  background: var(--accent-dim);
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.calendar-weekdays span:first-child {
+  color: var(--red);
+}
+
+.calendar-weekdays span:last-child {
+  color: var(--accent);
+}
+
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.cal-day {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  border-radius: 50%;
+  cursor: pointer;
+  position: relative;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  transition: background 0.15s;
+}
+
+.cal-day:active {
+  background: var(--bg-hover);
+}
+
+.cal-day.other-month {
+  color: var(--text-muted);
+  opacity: 0.4;
+}
+
+.cal-day.today {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.cal-day.selected {
+  background: var(--accent);
+  color: var(--bg-deep);
+  font-weight: 700;
+}
+
+.cal-day.selected.today {
+  color: var(--bg-deep);
+}
+
+.cal-day.has-todo::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.cal-day.selected.has-todo::after {
+  background: var(--bg-deep);
+}
+
+.cal-day.sunday {
+  color: var(--red);
+}
+
+.cal-day.saturday {
+  color: var(--accent);
+}
+
+.cal-day.selected.sunday,
+.cal-day.selected.saturday {
+  color: var(--bg-deep);
+}
+
+/* 選択中の日付ラベル */
+.selected-date {
+  font-family: "JetBrains Mono", monospace;
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+/* 入力エリア */
+.input-area {
+  display: flex;
+  padding: 14px 16px;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+#todo-input,
+#shopping-input {
+  flex: 1;
+  padding: 12px 14px;
+  font-size: 15px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  transition: border-color 0.2s;
+}
+
+#todo-input:focus,
+#shopping-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+#todo-input::placeholder,
+#shopping-input::placeholder {
+  color: var(--text-muted);
+}
+
+#shopping-qty {
+  width: 52px;
+  padding: 12px 6px;
+  font-size: 15px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  transition: border-color 0.2s;
+}
+
+#shopping-qty:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+#add-btn,
+#shopping-add-btn {
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bg-deep);
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+#add-btn:active,
+#shopping-add-btn:active {
+  opacity: 0.8;
+  transform: scale(0.97);
+}
+
+/* 買い物リストの数量バッジ */
+.shopping-qty-badge {
+  font-family: "JetBrains Mono", monospace;
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.todo-item.completed .shopping-qty-badge {
+  background: var(--bg-hover);
+  color: var(--text-muted);
+}
+
+/* フィルターバー */
+.filter-bar {
+  display: flex;
+  padding: 10px 16px;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+.filter-btn {
+  font-family: "JetBrains Mono", monospace;
+  flex: 1;
+  padding: 9px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filter-btn.active {
+  color: var(--bg-deep);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.filter-btn:active {
+  opacity: 0.8;
+}
+
+/* TODOリスト */
+.todo-list {
+  list-style: none;
+  min-height: 200px;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-light);
+  gap: 12px;
+  animation: fadeIn 0.2s ease;
+  transition: background 0.15s;
+}
+
+.todo-item:active {
+  background: var(--bg-hover);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.todo-item.completed .todo-text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+/* チェックボックス */
+.todo-checkbox {
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  border: 2px solid var(--text-muted);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.todo-checkbox:active {
+  transform: scale(0.9);
+}
+
+.todo-item.completed .todo-checkbox {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.todo-item.completed .todo-checkbox::after {
+  content: "";
+  width: 7px;
+  height: 12px;
+  border: solid var(--bg-deep);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg) translateY(-1px);
+}
+
+/* タスクテキスト */
+.todo-text {
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.4;
+  word-break: break-word;
+  color: var(--text-primary);
+}
+
+/* 削除ボタン */
+.delete-btn {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  font-size: 18px;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.delete-btn:active {
+  color: var(--red);
+  background: var(--red-dim);
+}
+
+/* フッター */
+.footer {
+  font-family: "JetBrains Mono", monospace;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+}
+
+.footer.hidden {
+  display: none;
+}
+
+#clear-completed,
+#shopping-clear {
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--red);
+  background: none;
+  border: 1px solid var(--red);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+#clear-completed:active,
+#shopping-clear:active {
+  color: #fff;
+  background: var(--red);
+}
+
+/* 削除確認ダイアログ */
+.confirm-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.15s ease;
+  backdrop-filter: blur(4px);
+}
+
+.confirm-dialog {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  max-width: 300px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+}
+
+.confirm-dialog p {
+  font-size: 15px;
+  margin-bottom: 20px;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.confirm-actions button {
+  flex: 1;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.confirm-cancel {
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+  border: 1px solid var(--border) !important;
+}
+
+.confirm-ok {
+  background: var(--red);
+  color: #fff;
+}
+
+/* 空のリスト */
+.empty-message {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+/* =====================
+   つぶやきモード
+   ===================== */
+
+.tweet-form {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+.tweet-input-row {
+  margin-bottom: 10px;
+}
+
+#diary-text {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  outline: none;
+  resize: none;
+  min-height: 60px;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  transition: border-color 0.2s;
+  line-height: 1.5;
+}
+
+#diary-text:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+#diary-text::placeholder {
+  color: var(--text-muted);
+}
+
+.tweet-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mood-options {
+  display: flex;
+  gap: 5px;
+}
+
+.mood-btn {
+  width: 36px;
+  height: 36px;
+  font-size: 20px;
+  background: var(--bg-deep);
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mood-btn:active {
+  transform: scale(0.9);
+}
+
+.mood-btn.selected {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  transform: scale(1.1);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+#diary-save-btn {
+  padding: 10px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bg-deep);
+  background: var(--accent);
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+#diary-save-btn:active {
+  opacity: 0.8;
+  transform: scale(0.97);
+}
+
+#diary-save-btn.saved {
+  background: var(--green);
+}
+
+/* タイムライン */
+.tweet-timeline {
+  padding: 0;
+}
+
+.tweet-card {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-light);
+  animation: fadeIn 0.2s ease;
+  transition: background 0.15s;
+}
+
+.tweet-card:active {
+  background: var(--bg-hover);
+}
+
+.tweet-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.tweet-card-mood {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.tweet-card-time {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.tweet-card-text {
+  font-size: 15px;
+  color: var(--text-primary);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding-left: 2px;
+}
+
+.tweet-card-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.tweet-card-delete {
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: color 0.2s;
+}
+
+.tweet-card-delete:active {
+  color: var(--red);
+}
+
+.tweet-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+/* =====================
+   設定パネル
+   ===================== */
+.settings-btn {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 22px;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.settings-btn:active {
+  color: var(--accent);
+}
+
+.settings-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  animation: fadeIn 0.15s ease;
+  backdrop-filter: blur(4px);
+}
+
+.settings-overlay.hidden {
+  display: none;
+}
+
+.settings-panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  max-width: 340px;
+  width: 90%;
+  overflow: hidden;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+}
+
+.settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-header h2 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.settings-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+.settings-body {
+  padding: 20px;
+}
+
+.settings-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.settings-action-btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.settings-action-btn:last-of-type {
+  margin-bottom: 0;
+}
+
+.settings-action-btn:active {
+  background: var(--accent-glow);
+}
+
+/* =====================
+   期限切れタスクのハイライト
+   ===================== */
+.todo-item.overdue .todo-text {
+  color: var(--red);
+}
+
+.todo-item.overdue .todo-checkbox {
+  border-color: var(--red);
+}
+
+.cal-day.has-overdue::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.cal-day.has-todo.has-overdue::after {
+  background: var(--red);
+}
+
+.cal-day.selected.has-overdue::after {
+  background: #ff8888;
+}
+
+/* =====================
+   アラーム / 通知機能
+   ===================== */
+
+.notification-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: rgba(210, 153, 34, 0.1);
+  border-bottom: 1px solid rgba(210, 153, 34, 0.3);
+  font-size: 13px;
+  color: var(--orange);
+}
+
+.notification-banner.hidden {
+  display: none;
+}
+
+.notification-banner-text {
+  flex: 1;
+  line-height: 1.4;
+}
+
+.notification-banner-btn {
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bg-deep);
+  background: var(--accent);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.2s;
+}
+
+.notification-banner-btn:active {
+  opacity: 0.8;
+}
+
+.notification-banner-close {
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+.notification-banner-close:active {
+  color: var(--orange);
+}
+
+/* アラーム時刻入力 */
+.alarm-time-input {
+  width: 58px;
+  padding: 10px 4px;
+  font-size: 13px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  color: var(--text-primary);
+  background: var(--bg-deep);
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.alarm-time-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.alarm-time-input::-webkit-calendar-picker-indicator {
+  filter: invert(0.7);
+  cursor: pointer;
+}
+
+/* アラームベルボタン */
+.alarm-btn {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  font-size: 16px;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.alarm-btn:active {
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.alarm-btn.has-alarm {
+  color: var(--accent);
+}
+
+.todo-item.completed .alarm-btn {
+  color: var(--text-muted);
+}
+
+/* アラーム時刻バッジ */
+.alarm-badge {
+  font-family: "JetBrains Mono", monospace;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-dim);
+  padding: 3px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.alarm-badge::before {
+  content: "\1F514";
+  font-size: 10px;
+}
+
+.todo-item.completed .alarm-badge {
+  color: var(--text-muted);
+  background: var(--bg-hover);
+}
+
+.alarm-badge.alarm-fired {
+  color: var(--text-muted);
+  background: var(--bg-hover);
+  text-decoration: line-through;
+}
+
+.alarm-badge.alarm-fired::before {
+  content: "\1F515";
+}
+
+/* カレンダーのアラーム付きマーカー */
+.cal-day.has-alarm::before {
+  content: "\1F514";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  font-size: 8px;
+  line-height: 1;
+}
+
+/* =====================
+   レシピモード
+   ===================== */
+
+.recipe-form {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--bg-surface);
+}
+
+.recipe-input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  transition: border-color 0.2s;
+}
+
+.recipe-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.recipe-input::placeholder {
+  color: var(--text-muted);
+}
+
+.recipe-add-btn {
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bg-deep);
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.recipe-add-btn:active {
+  opacity: 0.8;
+  transform: scale(0.98);
+}
+
+.recipe-list {
+  padding: 0;
+}
+
+.recipe-card {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-light);
+  animation: fadeIn 0.2s ease;
+  transition: background 0.15s;
+}
+
+.recipe-card:active {
+  background: var(--bg-hover);
+}
+
+.recipe-thumb {
+  width: 120px;
+  min-width: 120px;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-deep);
+  cursor: pointer;
+  border: 1px solid var(--border);
+}
+
+.recipe-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.recipe-thumb-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: var(--text-muted);
+  background: var(--bg-elevated);
+}
+
+.recipe-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.recipe-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.recipe-url-link {
+  font-size: 12px;
+  color: var(--accent);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  opacity: 0.8;
+}
+
+.recipe-url-link:active {
+  opacity: 1;
+}
+
+.recipe-card-actions {
+  display: flex;
+  align-items: flex-start;
+}
+
+.recipe-delete-btn {
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s;
+}
+
+.recipe-delete-btn:active {
+  color: var(--red);
+}
+
+.recipe-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+  font-size: 15px;
+}
