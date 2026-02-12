@@ -43,6 +43,7 @@
       <button class="mode-tab" data-mode="shopping">買い物</button>
       <button class="mode-tab" data-mode="diary">つぶやき</button>
       <button class="mode-tab" data-mode="recipe">レシピ</button>
+      <button class="mode-tab" data-mode="book">本</button>
     </div>
 
     <!-- === TODOモード === -->
@@ -118,10 +119,20 @@
 
     <!-- === 買い物リストモード === -->
     <div class="mode-content hidden" id="shopping-mode">
-      <form class="input-area" id="shopping-form">
-        <input type="text" id="shopping-input" placeholder="買うものを入力..." autocomplete="off">
-        <input type="number" id="shopping-qty" placeholder="数" min="1" value="1">
-        <button type="submit" id="shopping-add-btn">追加</button>
+      <form class="input-area shopping-input-area" id="shopping-form">
+        <div class="shopping-top-row">
+          <input type="text" id="shopping-input" placeholder="買うものを入力..." autocomplete="off">
+          <input type="number" id="shopping-qty" placeholder="数" min="1" value="1">
+          <button type="submit" id="shopping-add-btn">追加</button>
+        </div>
+        <div class="motivation-row">
+          <span class="motivation-label">欲しさ</span>
+          <div class="motivation-stars" id="motivation-stars">
+            <button type="button" class="star-btn" data-star="1">&#9733;</button>
+            <button type="button" class="star-btn" data-star="2">&#9733;</button>
+            <button type="button" class="star-btn" data-star="3">&#9733;</button>
+          </div>
+        </div>
       </form>
 
       <ul class="todo-list" id="shopping-list"></ul>
@@ -129,6 +140,27 @@
       <div class="footer" id="shopping-footer">
         <span id="shopping-count"></span>
         <button id="shopping-clear">購入済みを削除</button>
+      </div>
+    </div>
+
+    <!-- === 読みたい本モード === -->
+    <div class="mode-content hidden" id="book-mode">
+      <form class="book-form" id="book-form">
+        <input type="text" id="book-title" class="book-input" placeholder="本のタイトル..." autocomplete="off">
+        <textarea id="book-memo" class="book-input" placeholder="メモ（読みたい理由など）" rows="2"></textarea>
+        <button type="submit" class="book-add-btn">登録</button>
+      </form>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" data-book-filter="all">すべて</button>
+        <button class="filter-btn" data-book-filter="unread">未読</button>
+        <button class="filter-btn" data-book-filter="read">読了</button>
+      </div>
+
+      <div class="book-list" id="book-list"></div>
+
+      <div class="footer" id="book-footer">
+        <span id="book-count"></span>
       </div>
     </div>
   </div>

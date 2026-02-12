@@ -1,7 +1,7 @@
 {
   "name": "My Planner",
   "short_name": "Planner",
-  "description": "TODO・買い物リスト・つぶやき・レシピが使えるプランナーアプリ",
+  "description": "TODO・買い物リスト・つぶやき・レシピ・読みたい本が使えるプランナーアプリ",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#0d1117",

@@ -67,11 +67,19 @@ body {
   display: flex;
   background: var(--bg-deep);
   border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.mode-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .mode-tab {
   font-family: "JetBrains Mono", monospace;
   flex: 1;
+  min-width: 0;
   padding: 13px 8px;
   font-size: 12px;
   font-weight: 600;
@@ -1177,6 +1185,268 @@ body {
 }
 
 .recipe-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+/* =====================
+   買い物モチベーション（星）
+   ===================== */
+
+.shopping-input-area {
+  flex-direction: column;
+}
+
+.shopping-top-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.shopping-top-row #shopping-input {
+  flex: 1;
+}
+
+.motivation-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.motivation-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.motivation-stars {
+  display: flex;
+  gap: 4px;
+}
+
+.star-btn {
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.star-btn:active {
+  transform: scale(0.9);
+}
+
+.star-btn.selected {
+  color: var(--orange);
+  text-shadow: 0 0 8px rgba(210, 153, 34, 0.4);
+}
+
+.motivation-badge {
+  font-size: 12px;
+  color: var(--orange);
+  white-space: nowrap;
+  letter-spacing: 1px;
+}
+
+.todo-item.completed .motivation-badge {
+  color: var(--text-muted);
+}
+
+/* =====================
+   読みたい本モード
+   ===================== */
+
+.book-form {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--bg-surface);
+}
+
+.book-input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  transition: border-color 0.2s;
+}
+
+.book-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.book-input::placeholder {
+  color: var(--text-muted);
+}
+
+textarea.book-input {
+  resize: none;
+  min-height: 50px;
+  line-height: 1.5;
+}
+
+.book-add-btn {
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bg-deep);
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.book-add-btn:active {
+  opacity: 0.8;
+  transform: scale(0.98);
+}
+
+.book-list {
+  padding: 0;
+}
+
+.book-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-light);
+  animation: fadeIn 0.2s ease;
+  transition: background 0.15s;
+}
+
+.book-card:active {
+  background: var(--bg-hover);
+}
+
+.book-card .todo-checkbox {
+  margin-top: 2px;
+}
+
+.book-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.book-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.book-memo {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.book-read .book-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.book-read .book-memo {
+  color: var(--text-muted);
+}
+
+.book-meta {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  opacity: 0.6;
+  margin-top: 2px;
+}
+
+.book-info {
+  cursor: pointer;
+}
+
+.book-editing .book-info {
+  cursor: default;
+}
+
+.book-edit-input {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-family: inherit;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  outline: none;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.book-edit-textarea {
+  resize: none;
+  min-height: 40px;
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.book-edit-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  justify-content: flex-end;
+}
+
+.book-edit-save,
+.book-edit-cancel {
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.book-edit-save {
+  color: var(--bg-deep);
+  background: var(--accent);
+}
+
+.book-edit-save:active {
+  opacity: 0.8;
+}
+
+.book-edit-cancel {
+  color: var(--text-secondary);
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+}
+
+.book-edit-cancel:active {
+  opacity: 0.8;
+}
+
+.book-empty {
   text-align: center;
   padding: 60px 20px;
   color: var(--text-muted);

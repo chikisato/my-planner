@@ -3,6 +3,7 @@
   const SHOPPING_KEY = "todo-app-shopping";
   const DIARY_KEY = "todo-app-diary";
   const RECIPE_KEY = "todo-app-recipes";
+  const BOOK_KEY = "todo-app-books";
 
   // === DOM要素: TODO ===
   const form = document.getElementById("todo-form");
@@ -35,17 +36,33 @@
   const diaryHistory = document.getElementById("diary-history");
   const moodBtns = document.querySelectorAll(".mood-btn");
 
+  // === DOM要素: 読みたい本 ===
+  const bookForm = document.getElementById("book-form");
+  const bookTitleInput = document.getElementById("book-title");
+  const bookMemoInput = document.getElementById("book-memo");
+  const bookListEl = document.getElementById("book-list");
+  const bookFilterBtns = document.querySelectorAll("[data-book-filter]");
+  const bookCountEl = document.getElementById("book-count");
+  const bookFooter = document.getElementById("book-footer");
+
+  // === DOM要素: 買い物モチベーション ===
+  const starBtns = document.querySelectorAll(".star-btn");
+
   // === DOM要素: タブ ===
   const modeTabs = document.querySelectorAll(".mode-tab");
   const todoMode = document.getElementById("todo-mode");
   const shoppingMode = document.getElementById("shopping-mode");
   const diaryMode = document.getElementById("diary-mode");
   const recipeMode = document.getElementById("recipe-mode");
+  const bookMode = document.getElementById("book-mode");
 
   let todos = [];
   let shoppingItems = [];
   let diaryEntries = [];
   let recipes = [];
+  let books = [];
+  let selectedMotivation = 0;
+  let bookFilter = "all";
   let currentFilter = "all";
   let selectedMood = null;
   let idCounter = 0;
@@ -116,6 +133,7 @@
       shoppingMode.classList.add("hidden");
       diaryMode.classList.add("hidden");
       recipeMode.classList.add("hidden");
+      bookMode.classList.add("hidden");
       if (tab.dataset.mode === "todo") todoMode.classList.remove("hidden");
       else if (tab.dataset.mode === "shopping") shoppingMode.classList.remove("hidden");
       else if (tab.dataset.mode === "diary") {
@@ -124,6 +142,9 @@
       } else if (tab.dataset.mode === "recipe") {
         recipeMode.classList.remove("hidden");
         renderRecipes();
+      } else if (tab.dataset.mode === "book") {
+        bookMode.classList.remove("hidden");
+        renderBooks();
       }
     });
   });
@@ -412,6 +433,9 @@
     try {
       const data = localStorage.getItem(SHOPPING_KEY);
       shoppingItems = data ? JSON.parse(data) : [];
+      shoppingItems.forEach((s) => {
+        if (s.motivation === undefined) s.motivation = 0;
+      });
     } catch (e) { console.error("loadShopping failed:", e); shoppingItems = []; }
   }
 
@@ -424,8 +448,8 @@
     }
   }
 
-  function addShoppingItem(text, qty) {
-    shoppingItems.push({ id: generateId(), text: text.trim(), qty: qty, completed: false });
+  function addShoppingItem(text, qty, motivation) {
+    shoppingItems.push({ id: generateId(), text: text.trim(), qty: qty, motivation: motivation || 0, completed: false });
     saveShopping();
     renderShopping();
   }
@@ -462,7 +486,10 @@
       empty.textContent = "\u8cb7\u3044\u7269\u30ea\u30b9\u30c8\u306f\u7a7a\u3067\u3059";
       shoppingList.appendChild(empty);
     } else {
-      const sorted = [...shoppingItems].sort((a, b) => a.completed - b.completed);
+      const sorted = [...shoppingItems].sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed - b.completed;
+        return (b.motivation || 0) - (a.motivation || 0);
+      });
       sorted.forEach((item) => {
         const li = document.createElement("li");
         li.className = "todo-item" + (item.completed ? " completed" : "");
@@ -474,6 +501,14 @@
         text.textContent = item.text;
 
         li.append(checkbox, text);
+
+        // モチベーション（星）表示
+        if (item.motivation && item.motivation > 0) {
+          const motivBadge = document.createElement("span");
+          motivBadge.className = "motivation-badge";
+          motivBadge.textContent = "\u2605".repeat(item.motivation);
+          li.appendChild(motivBadge);
+        }
 
         // #5: 数量1なら非表示
         if (item.qty > 1) {
@@ -499,14 +534,32 @@
     shoppingFooter.className = shoppingItems.length === 0 ? "footer hidden" : "footer";
   }
 
+  // 買い物モチベーション星の選択
+  function updateStarBtns() {
+    starBtns.forEach((btn) => {
+      const star = parseInt(btn.dataset.star);
+      btn.classList.toggle("selected", star <= selectedMotivation);
+    });
+  }
+
+  starBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const star = parseInt(btn.dataset.star);
+      selectedMotivation = selectedMotivation === star ? 0 : star;
+      updateStarBtns();
+    });
+  });
+
   shoppingForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const text = shoppingInput.value.trim();
     const qty = Math.max(1, parseInt(shoppingQty.value) || 1);
     if (text) {
-      addShoppingItem(text, qty);
+      addShoppingItem(text, qty, selectedMotivation);
       shoppingInput.value = "";
       shoppingQty.value = "1";
+      selectedMotivation = 0;
+      updateStarBtns();
       shoppingInput.focus();
     }
   });
@@ -814,6 +867,192 @@
   });
 
   // =====================
+  //  読みたい本機能
+  // =====================
+  function loadBooks() {
+    try {
+      const data = localStorage.getItem(BOOK_KEY);
+      books = data ? JSON.parse(data) : [];
+    } catch (e) { console.error("loadBooks failed:", e); books = []; }
+  }
+
+  function saveBooks() {
+    try {
+      localStorage.setItem(BOOK_KEY, JSON.stringify(books));
+    } catch (e) {
+      console.error("saveBooks failed:", e);
+      alert("\u30c7\u30fc\u30bf\u306e\u4fdd\u5b58\u306b\u5931\u6557\u3057\u307e\u3057\u305f\u3002");
+    }
+  }
+
+  function addBook(title, memo) {
+    books.push({
+      id: generateId(),
+      title: title.trim(),
+      memo: memo.trim(),
+      read: false,
+      createdAt: new Date().toISOString(),
+    });
+    saveBooks();
+    renderBooks();
+  }
+
+  function toggleBookRead(id) {
+    const book = books.find((b) => b.id === id);
+    if (book) { book.read = !book.read; saveBooks(); renderBooks(); }
+  }
+
+  function startEditBook(id, card) {
+    const book = books.find((b) => b.id === id);
+    if (!book) return;
+
+    // 既に編集中なら何もしない
+    if (card.classList.contains("book-editing")) return;
+    card.classList.add("book-editing");
+
+    const info = card.querySelector(".book-info");
+    info.innerHTML = "";
+
+    const titleInput = document.createElement("input");
+    titleInput.type = "text";
+    titleInput.className = "book-edit-input";
+    titleInput.value = book.title;
+
+    const memoInput = document.createElement("textarea");
+    memoInput.className = "book-edit-input book-edit-textarea";
+    memoInput.value = book.memo || "";
+    memoInput.rows = 2;
+
+    const btnRow = document.createElement("div");
+    btnRow.className = "book-edit-actions";
+
+    const saveBtn = document.createElement("button");
+    saveBtn.className = "book-edit-save";
+    saveBtn.textContent = "\u4fdd\u5b58";
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.className = "book-edit-cancel";
+    cancelBtn.textContent = "\u30ad\u30e3\u30f3\u30bb\u30eb";
+
+    function doSave() {
+      const newTitle = titleInput.value.trim();
+      if (!newTitle) return;
+      book.title = newTitle;
+      book.memo = memoInput.value.trim();
+      saveBooks();
+      renderBooks();
+    }
+
+    function doCancel() {
+      renderBooks();
+    }
+
+    saveBtn.addEventListener("click", (e) => { e.stopPropagation(); doSave(); });
+    cancelBtn.addEventListener("click", (e) => { e.stopPropagation(); doCancel(); });
+
+    btnRow.append(cancelBtn, saveBtn);
+    info.append(titleInput, memoInput, btnRow);
+    titleInput.focus();
+  }
+
+  async function deleteBook(id) {
+    const ok = await confirmAction("\u3053\u306e\u672c\u3092\u524a\u9664\u3057\u307e\u3059\u304b\uff1f");
+    if (!ok) return;
+    books = books.filter((b) => b.id !== id);
+    saveBooks();
+    renderBooks();
+  }
+
+  function getFilteredBooks() {
+    switch (bookFilter) {
+      case "unread": return books.filter((b) => !b.read);
+      case "read": return books.filter((b) => b.read);
+      default: return books;
+    }
+  }
+
+  function renderBooks() {
+    bookListEl.innerHTML = "";
+    const filtered = getFilteredBooks();
+
+    if (filtered.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "book-empty";
+      empty.textContent =
+        bookFilter === "all" ? "\u8aad\u307f\u305f\u3044\u672c\u304c\u307e\u3060\u3042\u308a\u307e\u305b\u3093"
+        : bookFilter === "unread" ? "\u672a\u8aad\u306e\u672c\u306f\u3042\u308a\u307e\u305b\u3093"
+        : "\u8aad\u4e86\u3057\u305f\u672c\u306f\u3042\u308a\u307e\u305b\u3093";
+      bookListEl.appendChild(empty);
+    } else {
+      const sorted = [...filtered].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+      sorted.forEach((book) => {
+        const card = document.createElement("div");
+        card.className = "book-card" + (book.read ? " book-read" : "");
+
+        const checkbox = createCheckbox(book.read, () => toggleBookRead(book.id));
+
+        const info = document.createElement("div");
+        info.className = "book-info";
+        info.addEventListener("click", () => startEditBook(book.id, card));
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "book-title";
+        titleEl.textContent = book.title;
+        info.appendChild(titleEl);
+
+        if (book.memo) {
+          const memoEl = document.createElement("div");
+          memoEl.className = "book-memo";
+          memoEl.textContent = book.memo;
+          info.appendChild(memoEl);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "book-meta";
+        const d = new Date(book.createdAt);
+        meta.textContent = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} \u8ffd\u52a0`;
+        info.appendChild(meta);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "delete-btn";
+        delBtn.textContent = "\u00d7";
+        delBtn.setAttribute("aria-label", "\u524a\u9664");
+        delBtn.addEventListener("click", () => deleteBook(book.id));
+
+        card.append(checkbox, info, delBtn);
+        bookListEl.appendChild(card);
+      });
+    }
+
+    const unreadCount = books.filter((b) => !b.read).length;
+    const readCount = books.filter((b) => b.read).length;
+    bookCountEl.textContent = `\u672a\u8aad ${unreadCount}\u518a \u30fb \u8aad\u4e86 ${readCount}\u518a`;
+    bookFooter.className = books.length === 0 ? "footer hidden" : "footer";
+  }
+
+  bookFilterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      bookFilterBtns.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      bookFilter = btn.dataset.bookFilter;
+      renderBooks();
+    });
+  });
+
+  bookForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = bookTitleInput.value.trim();
+    const memo = bookMemoInput.value.trim();
+    if (title) {
+      addBook(title, memo);
+      bookTitleInput.value = "";
+      bookMemoInput.value = "";
+      bookTitleInput.focus();
+    }
+  });
+
+  // =====================
   //  設定パネル（エクスポート/インポート）
   // =====================
   const settingsBtn = document.getElementById("settings-btn");
@@ -838,12 +1077,13 @@
   // エクスポート
   exportBtn.addEventListener("click", () => {
     const data = {
-      version: 2,
+      version: 3,
       exportDate: new Date().toISOString(),
       todos: JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"),
       shopping: JSON.parse(localStorage.getItem(SHOPPING_KEY) || "[]"),
       diary: JSON.parse(localStorage.getItem(DIARY_KEY) || "[]"),
       recipes: JSON.parse(localStorage.getItem(RECIPE_KEY) || "[]"),
+      books: JSON.parse(localStorage.getItem(BOOK_KEY) || "[]"),
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -880,16 +1120,19 @@
         localStorage.setItem(SHOPPING_KEY, JSON.stringify(data.shopping));
         localStorage.setItem(DIARY_KEY, JSON.stringify(data.diary));
         if (Array.isArray(data.recipes)) localStorage.setItem(RECIPE_KEY, JSON.stringify(data.recipes));
+        if (Array.isArray(data.books)) localStorage.setItem(BOOK_KEY, JSON.stringify(data.books));
         // 再読み込み・再描画
         loadTodos();
         loadShopping();
         loadDiary();
         loadRecipes();
+        loadBooks();
         renderCalendar();
         renderTodos();
         renderShopping();
         renderTimeline();
         renderRecipes();
+        renderBooks();
         settingsOverlay.classList.add("hidden");
         alert("データを復元しました。");
       } catch (err) {
@@ -988,6 +1231,7 @@
   loadShopping();
   loadDiary();
   loadRecipes();
+  loadBooks();
   renderCalendar();
   renderTodos();
   renderShopping();
